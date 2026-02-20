@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">StackOverflow</string>
+    <string name="only_unanswered">Only not answered questions</string>
+    <string name="update_questions">Update questions</string>
+    <string name="send_sms">Send SMS</string>
+    <string name="answers">%d answers</string>
+    <string name="network_error">Network error</string>
+    <string name="request_error">Request error</string>
+    <string name="permission_sms_denied">SMS permission denied. Go to settings to enable it.</string>
+    <string name="permission_sms_explanation">SMS permission is needed to send question titles.</string>
+    <string name="permission_allow">Allow</string>
+    <string name="permission_go_to_settings">Go to settings</string>
+    <string name="permission_notifications_explanation">Turn on notifications to watch update progress</string>
+</resources>

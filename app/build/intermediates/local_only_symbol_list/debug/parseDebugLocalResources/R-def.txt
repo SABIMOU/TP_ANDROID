@@ -1,0 +1,15 @@
+R_DEF: Internal format may change without notice
+local
+string answers
+string app_name
+string network_error
+string only_unanswered
+string permission_allow
+string permission_go_to_settings
+string permission_notifications_explanation
+string permission_sms_denied
+string permission_sms_explanation
+string request_error
+string send_sms
+string update_questions
+style Theme.StackOverflow
