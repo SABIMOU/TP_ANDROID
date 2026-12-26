@@ -15,10 +15,9 @@ runtimeLiveData = "1.7.5"
 retrofit = "2.11.0"
 moshi = "1.15.1"
 room = "2.6.1"
-hiltWork = "1.2.0"
-work = "2.10.0"
 jsoup = "1.18.1"
-datastorePreferences = "1.1.1"
+coroutinesTest = "1.9.0"
+archCoreTesting = "2.2.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -54,16 +53,12 @@ androidx-room-runtime = { group = "androidx.room", name = "room-runtime", versio
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 
-# WorkManager + Hilt Work
-androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref = "hiltWork" }
-androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "hiltWork" }
-androidx-work-runtime = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
-
 # Jsoup
 jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 
-# DataStore
-androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastorePreferences" }
+# Tests
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutinesTest" }
+androidx-arch-core-testing = { group = "androidx.arch.core", name = "core-testing", version.ref = "archCoreTesting" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

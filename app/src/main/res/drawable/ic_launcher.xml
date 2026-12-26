@@ -1,0 +1,13 @@
+<!-- Icône de l'application : une bulle de question. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#E8590C"
+        android:pathData="M8,4h32a4,4 0 0 1 4,4v22a4,4 0 0 1 -4,4H22l-10,10V34H8a4,4 0 0 1 -4,-4V8a4,4 0 0 1 4,-4z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,12h24v4H12zM12,20h16v4H12z" />
+</vector>

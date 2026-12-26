@@ -8,7 +8,7 @@ import retrofit2.http.GET
  * URL de base : https://api.stackexchange.com/2.3/
  * Pour récupérer le body, ajouter le paramètre filter=withbody
  */
-interface StackWebservice {
+fun interface StackWebservice {
     @GET("questions?pagesize=20&order=desc&sort=activity&site=stackoverflow")
     suspend fun getQuestions(): List<Question>
 }

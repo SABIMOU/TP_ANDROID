@@ -1,7 +1,5 @@
 package fr.mastersid.stackoverflow.ui.screen
 
-import android.Manifest
-import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,8 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -30,18 +29,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.livedata.observeAsState
 import fr.mastersid.stackoverflow.R
 import fr.mastersid.stackoverflow.domain.model.Question
 import fr.mastersid.stackoverflow.ui.QuestionsViewModel
-import fr.mastersid.stackoverflow.ui.components.PermissionButton
 import fr.mastersid.stackoverflow.ui.components.QuestionRow
 import fr.mastersid.stackoverflow.ui.theme.StackOverflowTheme
 
@@ -68,7 +65,6 @@ fun QuestionsScreen(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
 
     // TP5 : affichage automatique de la snackbar quand une erreur survient
     LaunchedEffect(errorMessage) {
@@ -89,28 +85,12 @@ fun QuestionsScreen(
         modifier = modifier,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                // TP6 : Bouton mise à jour avec gestion permission notifications (Android 13+)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    PermissionButton(
-                        iconRes = android.R.drawable.ic_menu_rotate,
-                        contentDescriptionRes = R.string.update_questions,
-                        permission = Manifest.permission.POST_NOTIFICATIONS,
-                        snackbarHostState = snackbarHostState,
-                        scope = scope,
-                        onPermissionGranted = viewModel::updateQuestions
-                    )
-                } else {
-                    // TP2 : Bouton FAB pour déclencher la mise à jour
-                    PermissionButton(
-                        iconRes = android.R.drawable.ic_menu_rotate,
-                        contentDescriptionRes = R.string.update_questions,
-                        permission = Manifest.permission.POST_NOTIFICATIONS,
-                        snackbarHostState = snackbarHostState,
-                        scope = scope,
-                        onPermissionGranted = viewModel::updateQuestions
-                    )
-                }
+            // TP2 : bouton de mise à jour. Aucune permission à demander pour lire une API.
+            FloatingActionButton(onClick = viewModel::updateQuestions) {
+                Icon(
+                    painter = painterResource(android.R.drawable.ic_menu_rotate),
+                    contentDescription = stringResource(R.string.update_questions)
+                )
             }
         },
         bottomBar = {
@@ -146,7 +126,7 @@ fun QuestionsScreen(
                 contentPadding = PaddingValues(vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                items(filteredQuestions) { question ->
+                items(filteredQuestions, key = { it.id }) { question ->
                     // TP6 : passage du snackbarHostState et scope pour le bouton SMS
                     QuestionRow(
                         question = question,

@@ -10,5 +10,4 @@
     <string name="permission_sms_explanation">SMS permission is needed to send question titles.</string>
     <string name="permission_allow">Allow</string>
     <string name="permission_go_to_settings">Go to settings</string>
-    <string name="permission_notifications_explanation">Turn on notifications to watch update progress</string>
 </resources>

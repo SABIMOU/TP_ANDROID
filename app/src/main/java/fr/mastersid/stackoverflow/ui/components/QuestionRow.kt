@@ -1,6 +1,8 @@
 package fr.mastersid.stackoverflow.ui.components
 
 import android.Manifest
+import android.content.Context
+import android.os.Build
 import android.telephony.SmsManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +27,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import fr.mastersid.stackoverflow.R
 import fr.mastersid.stackoverflow.domain.model.Question
 import fr.mastersid.stackoverflow.ui.theme.StackOverflowTheme
@@ -76,12 +77,7 @@ fun QuestionRow(
                         snackbarHostState = snackbarHostState,
                         scope = scope,
                         onPermissionGranted = {
-                            val smsManager = ContextCompat.getSystemService(
-                                context, SmsManager::class.java
-                            )
-                            smsManager?.sendTextMessage(
-                                "5554", null, question.title, null, null
-                            )
+                            sendSms(context, question.title)
                         }
                     )
                 }
@@ -112,6 +108,23 @@ fun QuestionRow(
             }
         }
     }
+}
+
+/** Numéro du premier émulateur Android : l'application est un exercice, elle n'écrit à personne. */
+private const val SMS_RECIPIENT = "5554"
+
+private fun sendSms(context: Context, text: String) {
+    val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        context.getSystemService(SmsManager::class.java)
+    } else {
+        // Avant Android 12, SmsManager n'est pas un service système.
+        @Suppress("DEPRECATION")
+        SmsManager.getDefault()
+    } ?: return
+    // Un titre long dépasse un SMS : il faut le découper, sinon l'envoi échoue.
+    smsManager.sendMultipartTextMessage(
+        SMS_RECIPIENT, null, smsManager.divideMessage(text), null, null
+    )
 }
 
 @Preview(widthDp = 400)

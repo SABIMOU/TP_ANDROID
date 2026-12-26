@@ -1,130 +1,55 @@
-# StackOverflow Android App - Master 2 SIME
+# StackOverflow : client Android
 
-Application Android développée dans le cadre des TPs de "Gestion des données pour le mobile".
+Application Android qui affiche les dernières questions de Stack Overflow, réalisée pendant les TP « Gestion des données pour le mobile » du Master 2 SIME (Université de Rouen Normandie).
 
-## 🏗️ Architecture
+- Liste des 20 questions les plus récemment actives, avec leur nombre de réponses
+- Filtre « sans réponse »
+- Consultation hors ligne : les questions restent en base locale
+- Messages d'erreur distincts pour une panne réseau et une erreur du serveur
+- Envoi d'un titre par SMS, avec demande de permission
+
+## Technologies
+
+Kotlin, Jetpack Compose, MVVM, Hilt, Retrofit, Moshi, Room, coroutines et Flow.
+
+## Architecture
 
 ```
 app/src/main/java/fr/mastersid/stackoverflow/
-├── data/
-│   ├── local/          StackDao.kt, StackDatabase.kt
-│   ├── remote/         StackWebservice.kt, QuestionsJson.kt, QuestionMoshiAdapter.kt
-│   ├── QuestionsRepositoryDummyImpl.kt   (TP2)
-│   └── QuestionsRepositoryImpl.kt        (TP3+)
-├── di/
-│   └── AppModules.kt   (NetworkModule, DatabaseModule, RepositoryModule)
-├── domain/
-│   ├── model/          Question.kt
-│   └── repository/     QuestionsRepository.kt, QuestionsResponse.kt
-├── ui/
-│   ├── components/     QuestionRow.kt, PermissionButton.kt
-│   ├── screen/         QuestionsScreen.kt
-│   ├── theme/          Theme.kt
-│   └── QuestionsViewModel.kt
+├── data/        # API StackExchange (remote), base Room (local), repositories
+├── di/          # modules Hilt
+├── domain/      # modèle Question, contrat du repository, états de réponse
+├── ui/          # ViewModel, écran, composants
 └── util/
-    └── ContextExtensions.kt
 ```
 
-## 📋 Progression des TPs
+La base Room est la seule source affichée : le réseau écrit dans la base, l'écran observe la base. Une mise à jour ratée laisse donc la liste intacte.
 
-### TP1 - Interface Compose
-- `Question` data class
-- `QuestionRow` composable (titre + nb réponses)
-- `QuestionsScreen` avec `LazyColumn`
-- État `onlyUnanswered` avec `Checkbox`
-- Previews
+## Lancer
 
-### TP2 - Architecture MVVM
-**Changer dans `AppModules.kt`** : remplacer `QuestionsRepositoryImpl` par `QuestionsRepositoryDummyImpl`
-- `QuestionsViewModel` avec `LiveData`
-- `QuestionsRepositoryDummyImpl` (délai 5s, données fictives)
-- `LinearProgressIndicator` + FAB
-- Injection Hilt
-
-### TP3 - Webservices
-- Revenir à `QuestionsRepositoryImpl` dans `AppModules.kt`
-- Retrofit + Moshi + Jsoup
-- API : `https://api.stackexchange.com/2.3/questions?pagesize=20&order=desc&sort=activity&site=stackoverflow`
-
-### TP4 - Room Database
-- Annotation `@Entity` sur `Question`
-- `StackDao` + `StackDatabase`
-- Single source of truth via fusion de flows
-
-### TP5 - État de la requête
-- `QuestionsResponse.Error`
-- Gestion `IOException` et `HttpException`
-- Snackbar d'erreur
-
-### TP6 - Envoi de SMS
-- `PermissionButton` générique
-- Bouton SMS dans chaque `QuestionRow`
-- Permission `SEND_SMS`
-
----
-
-## 🚀 Installation et démarrage avec Git
+JDK 17 ou plus récent et SDK Android 35 :
 
 ```bash
-# 1. Ouvrir le projet dans Android Studio
-#    File > Open > sélectionner le dossier StackOverflow
-
-# 2. Initialiser Git
-git init
-git add .
-git commit -m "init: création du projet StackOverflow avec tous les TPs"
-
-# 3. Pour chaque TP, créer une branche
-git checkout -b tp1-compose
-# Faire les modifications TP1...
-git add .
-git commit -m "feat(tp1): QuestionRow et QuestionsScreen avec liste stupide"
-git commit -m "feat(tp1): état filtre questions sans réponse"
-
-git checkout -b tp2-architecture
-# Modifier AppModules.kt pour utiliser DummyImpl
-git commit -m "feat(tp2): architecture MVVM avec ViewModel et Repository dummy"
-
-git checkout -b tp3-webservices
-# Modifier AppModules.kt pour utiliser QuestionsRepositoryImpl
-git commit -m "feat(tp3): intégration Retrofit + Moshi pour l'API StackExchange"
-
-git checkout -b tp4-room
-git commit -m "feat(tp4): persistance Room avec single source of truth"
-
-git checkout -b tp5-etat-requete
-git commit -m "feat(tp5): gestion erreurs réseau avec snackbar"
-
-git checkout -b tp6-sms
-git commit -m "feat(tp6): envoi SMS avec gestion de permission"
+./gradlew installDebug
 ```
 
-## ⚙️ Pour basculer entre TP2 (dummy) et TP3+ (réel)
+Le bouton SMS écrit au numéro `5554`, celui du premier émulateur Android. Changez `SMS_RECIPIENT` dans `QuestionRow.kt` pour un autre destinataire.
 
-Dans `di/AppModules.kt`, modifier le `RepositoryModule` :
+## Tests
 
-```kotlin
-// TP2 - Repository stupide (pas de réseau)
-abstract fun bindQuestionsRepository(
-    impl: QuestionsRepositoryDummyImpl
-): QuestionsRepository
-
-// TP3+ - Repository réel (Retrofit + Room)
-abstract fun bindQuestionsRepository(
-    impl: QuestionsRepositoryImpl
-): QuestionsRepository
+```bash
+./gradlew testDebugUnitTest
 ```
 
-## 🔧 Dépendances utilisées
+Ils couvrent la conversion du JSON, le repository (succès, panne réseau) et le ViewModel.
 
-| Bibliothèque | Usage |
-|---|---|
-| Jetpack Compose | UI déclarative |
-| Hilt | Injection de dépendances |
-| ViewModel + LiveData | Architecture MVVM |
-| Retrofit | Requêtes REST |
-| Moshi | Conversion JSON |
-| Jsoup | Nettoyage HTML |
-| Room | Base de données locale |
-| WorkManager | Tâches en arrière-plan |
-| DataStore | Persistance préférences |
+## Progression des TP
+
+| TP | Sujet |
+|----|-------|
+| 1 | Interface Compose, liste et filtre |
+| 2 | MVVM et injection avec Hilt (`QuestionsRepositoryDummyImpl` fournit des données fictives) |
+| 3 | Retrofit, Moshi et Jsoup |
+| 4 | Persistance avec Room |
+| 5 | États de la requête et erreurs |
+| 6 | Permission et envoi de SMS |

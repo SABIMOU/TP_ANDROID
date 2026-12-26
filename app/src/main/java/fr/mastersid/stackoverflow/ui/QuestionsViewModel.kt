@@ -8,7 +8,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.mastersid.stackoverflow.domain.model.Question
 import fr.mastersid.stackoverflow.domain.repository.QuestionsRepository
 import fr.mastersid.stackoverflow.domain.repository.QuestionsResponse
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -35,21 +34,21 @@ class QuestionsViewModel @Inject constructor(
 
     init {
         // Abonnement au flux du repository dès la création du ViewModel
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             repository.questionsResponse.collect { response ->
                 when (response) {
                     is QuestionsResponse.Pending -> {
-                        _isUpdating.postValue(true)
-                        _errorMessage.postValue(null)
+                        _isUpdating.value = true
+                        _errorMessage.value = null
                     }
                     is QuestionsResponse.Success -> {
-                        _questions.postValue(response.list)
-                        _isUpdating.postValue(false)
+                        _questions.value = response.list
+                        _isUpdating.value = false
                     }
                     is QuestionsResponse.Error -> {
                         // TP5 : gestion des erreurs
-                        _isUpdating.postValue(false)
-                        _errorMessage.postValue(response.message)
+                        _isUpdating.value = false
+                        _errorMessage.value = response.message
                     }
                 }
             }
@@ -58,13 +57,13 @@ class QuestionsViewModel @Inject constructor(
 
     // TP2 : déclenché par le bouton FAB dans QuestionsScreen
     fun updateQuestions() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             repository.updateQuestionsInfo()
         }
     }
 
     // TP5 : appelé après affichage de la snackbar pour réinitialiser l'erreur
     fun clearError() {
-        _errorMessage.postValue(null)
+        _errorMessage.value = null
     }
 }
